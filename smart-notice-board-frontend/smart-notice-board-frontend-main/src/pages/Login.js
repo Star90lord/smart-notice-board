@@ -1,60 +1,78 @@
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { login } from "../services/api";
 import "./Login.css";
 
 function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
   const navigate = useNavigate();
 
-  const handleLogin = (e) => {
-    e.preventDefault();
+  const handleLogin = async (event) => {
+    event.preventDefault();
+    setError("");
 
-    if (email && password) {
-      localStorage.setItem("token", "dummy-token");
-      navigate("/");
-    } else {
-      alert("Please enter email & password");
+    if (!email.trim() || !password.trim()) {
+      setError("Please enter both email and password.");
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const response = await login(email.trim(), password);
+      localStorage.setItem("token", response.token);
+      localStorage.setItem("role", response.role || "teacher");
+      navigate("/", { replace: true });
+    } catch (loginError) {
+      setError(loginError.message || "Login failed");
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="login-bg">
-      <div className="login-card">
-        <h2 className="logo">Your Logo</h2>
+    <div className="auth-shell">
+      <div className="auth-card">
+        <div className="auth-badge">Smart Notice Board</div>
+        <h1>Welcome back</h1>
+        <p className="auth-copy">
+          Sign in to manage notices, publish updates, and keep the board current.
+        </p>
 
-        <h3>Login</h3>
+        <form onSubmit={handleLogin} className="auth-form">
+          <label>
+            Email
+            <input
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="admin@noticeboard.local"
+              autoComplete="email"
+            />
+          </label>
 
-        <form onSubmit={handleLogin}>
-          <input
-            type="email"
-            placeholder="Email"
-            onChange={(e) => setEmail(e.target.value)}
-          />
+          <label>
+            Password
+            <input
+              type="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              placeholder="Your password"
+              autoComplete="current-password"
+            />
+          </label>
 
-          <input
-            type="password"
-            placeholder="Password"
-            onChange={(e) => setPassword(e.target.value)}
-          />
+          {error ? <div className="auth-error">{error}</div> : null}
 
-          <div className="forgot">
-            <span>Forgot Password?</span>
-          </div>
-
-          <button type="submit">Sign in</button>
+          <button type="submit" disabled={loading}>
+            {loading ? "Signing in..." : "Sign in"}
+          </button>
         </form>
 
-        <p className="or">or continue with</p>
-
-        <div className="socials">
-          <button>G</button>
-          <button>GH</button>
-          <button>F</button>
-        </div>
-
-        <p className="signup-text">
-          Don’t have an account? <Link to="/signup">Register here</Link>
+        <p className="auth-footer">
+          No account yet? <Link to="/signup">Create one</Link>
         </p>
       </div>
     </div>

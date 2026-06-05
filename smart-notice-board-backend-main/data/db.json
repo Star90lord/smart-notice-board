@@ -1,0 +1,71 @@
+{
+  "users": [
+    {
+      "_id": "400cfd96-a72d-4b6a-93f3-847fa23ad866",
+      "name": "System Admin",
+      "email": "admin@noticeboard.local",
+      "password": "$2b$10$ESErIjt1X.yf5PTEBf0dc.bA/GyGpe5FQ0sqXFiDo9VUVCG6bhCEO",
+      "role": "admin",
+      "createdAt": "2026-06-04T16:55:23.667Z",
+      "updatedAt": "2026-06-04T16:55:23.667Z"
+    },
+    {
+      "_id": "f0602370-eb2c-452a-9f24-01a8b1fac75d",
+      "name": "altamashmalik",
+      "email": "altamashmalik@gmail.com",
+      "password": "$2b$10$FTmMFdiOAlPK60BauKGST./WjRQ5kzTgrVBs95hg/pmU1.vgImmP6",
+      "role": "teacher",
+      "createdAt": "2026-06-04T17:02:31.118Z",
+      "updatedAt": "2026-06-04T17:02:31.118Z"
+    },
+    {
+      "_id": "0932686f-a076-4191-b3a5-4f1ebf2d13e2",
+      "name": "altamashmalik",
+      "email": "altamshmalik369@gmail.com",
+      "password": "$2b$10$RlJ2oZnEhiU.iT0VFwKi1uYlqGAGF742ErroJSDt9rIvAROgFio42",
+      "role": "admin",
+      "createdAt": "2026-06-05T08:23:40.315Z",
+      "updatedAt": "2026-06-05T08:23:40.315Z"
+    },
+    {
+      "_id": "7770573e-1e90-4fa5-b142-bc712c127751",
+      "name": "varun kumar",
+      "email": "varunk32@gmail.com",
+      "password": "$2b$10$UeHI1p4hBi36yORFWe/Zo.Qe.W1efBfgsspxvq3GK.AZJbK6wyPX6",
+      "role": "admin",
+      "createdAt": "2026-06-05T08:26:12.607Z",
+      "updatedAt": "2026-06-05T08:26:12.607Z"
+    },
+    {
+      "_id": "351487f8-88f6-4978-8c7e-11cf1aeb9c14",
+      "name": "altamash malik",
+      "email": "a@gmail.com",
+      "password": "$2b$10$xcTfYUhNtBy7gl7Rwa60AumZ47oBccQniVD5MVXaGAFwLJkzPLVy.",
+      "role": "admin",
+      "createdAt": "2026-06-05T12:19:35.471Z",
+      "updatedAt": "2026-06-05T12:19:35.471Z"
+    }
+  ],
+  "notices": [
+    {
+      "_id": "1b2c4b53-1293-4ecd-a926-982791555ad8",
+      "title": "Welcome to the smart notice board",
+      "description": "Sign in to manage notices and keep the board up to date.",
+      "category": "General",
+      "expiryDate": "2026-07-04T18:29:59.999Z",
+      "createdBy": "400cfd96-a72d-4b6a-93f3-847fa23ad866",
+      "createdAt": "2026-06-04T16:55:23.667Z",
+      "updatedAt": "2026-06-04T16:55:23.667Z"
+    },
+    {
+      "_id": "564170ab-8ace-4ab6-89b3-e5b0fd7c010c",
+      "title": "Upcoming exam schedule",
+      "description": "Please review the published examination timetable.",
+      "category": "Exam",
+      "expiryDate": "2026-06-18T18:29:59.999Z",
+      "createdBy": "400cfd96-a72d-4b6a-93f3-847fa23ad866",
+      "createdAt": "2026-06-04T16:55:23.667Z",
+      "updatedAt": "2026-06-04T16:55:23.667Z"
+    }
+  ]
+}

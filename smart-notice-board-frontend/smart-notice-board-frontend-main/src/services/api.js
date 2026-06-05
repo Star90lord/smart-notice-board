@@ -1,21 +1,77 @@
-const BASE_URL = "http://localhost:5000/api/tasks";
+const API_BASE_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
 
-export const getTasks = async () => {
-  const res = await fetch(BASE_URL);
-  return res.json();
-};
+async function request(path, options = {}) {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers || {}),
+    },
+    ...options,
+  });
 
-export const createTask = async (task) => {
-  const res = await fetch(BASE_URL, {
+  const contentType = response.headers.get("content-type") || "";
+  const payload = contentType.includes("application/json")
+    ? await response.json()
+    : { message: await response.text() };
+
+  if (!response.ok) {
+    const error = new Error(payload.message || "Request failed");
+    error.status = response.status;
+    error.payload = payload;
+    throw error;
+  }
+
+  return payload;
+}
+
+export function login(email, password) {
+  return request("/api/auth/login", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(task),
+    body: JSON.stringify({ email, password }),
   });
-  return res.json();
-};
+}
 
-export const deleteTask = async (id) => {
-  await fetch(`${BASE_URL}/${id}`, {
-    method: "DELETE",
+export function register(name, email, password, role = "teacher") {
+  return request("/api/auth/register", {
+    method: "POST",
+    body: JSON.stringify({ name, email, password, role }),
   });
-};
+}
+
+export function getNotices() {
+  return request("/api/notices", {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
+}
+
+export function createNotice(notice, token) {
+  return request("/api/notices/add", {
+    method: "POST",
+    headers: {
+      Authorization: token ? `Bearer ${token}` : "",
+    },
+    body: JSON.stringify(notice),
+  });
+}
+
+export function updateNotice(id, notice, token) {
+  return request(`/api/notices/${id}`, {
+    method: "PUT",
+    headers: {
+      Authorization: token ? `Bearer ${token}` : "",
+    },
+    body: JSON.stringify(notice),
+  });
+}
+
+export function deleteNotice(id, token) {
+  return request(`/api/notices/${id}`, {
+    method: "DELETE",
+    headers: {
+      Authorization: token ? `Bearer ${token}` : "",
+    },
+  });
+}

@@ -1,26 +1,31 @@
 const express = require("express");
 const router = express.Router();
-
-const Notice = require("../models/Notice");
 const auth = require("./authMiddleware");
 const role = require("./roleMiddleware");
+const {
+  createNotice,
+  deleteNotice,
+  listActiveNotices,
+  updateNotice,
+} = require("../storage/dataStore");
 
-/**
- * 🔴 ADD NOTICE (Admin only)
- */
 router.post("/add", auth, role("admin"), async (req, res) => {
   try {
     const { title, description, category, expiryDate } = req.body;
 
-    const notice = new Notice({
+    if (!title || !description || !expiryDate) {
+      return res.status(400).json({
+        message: "Title, description and expiry date are required",
+      });
+    }
+
+    const notice = await createNotice({
       title,
       description,
-      category,
+      category: category || "General",
       expiryDate,
       createdBy: req.user.id,
     });
-
-    await notice.save();
 
     res.status(201).json({
       message: "Notice added successfully",
@@ -31,33 +36,22 @@ router.post("/add", auth, role("admin"), async (req, res) => {
   }
 });
 
-/**
- * 🟢 GET ALL ACTIVE NOTICES (Public)
- */
 router.get("/", async (req, res) => {
   try {
-    const today = new Date();
-
-    const notices = await Notice.find({
-      expiryDate: { $gte: today },
-    }).sort({ createdAt: -1 });
-
+    const notices = await listActiveNotices();
     res.json(notices);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 });
 
-/**
- * 🟡 UPDATE NOTICE (Admin only)
- */
 router.put("/:id", auth, role("admin"), async (req, res) => {
   try {
-    const updatedNotice = await Notice.findByIdAndUpdate(
-      req.params.id,
-      req.body,
-      { new: true }
-    );
+    const updatedNotice = await updateNotice(req.params.id, req.body);
+
+    if (!updatedNotice) {
+      return res.status(404).json({ message: "Notice not found" });
+    }
 
     res.json({
       message: "Notice updated successfully",
@@ -68,12 +62,13 @@ router.put("/:id", auth, role("admin"), async (req, res) => {
   }
 });
 
-/**
- * ❌ DELETE NOTICE (Admin only)
- */
 router.delete("/:id", auth, role("admin"), async (req, res) => {
   try {
-    await Notice.findByIdAndDelete(req.params.id);
+    const deleted = await deleteNotice(req.params.id);
+
+    if (!deleted) {
+      return res.status(404).json({ message: "Notice not found" });
+    }
 
     res.json({ message: "Notice deleted successfully" });
   } catch (error) {

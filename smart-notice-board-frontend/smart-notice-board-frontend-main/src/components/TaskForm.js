@@ -1,41 +1,87 @@
 import { useState } from "react";
 
+function getDefaultExpiryDate() {
+  const date = new Date();
+  date.setDate(date.getDate() + 7);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function getTodayDate() {
+  const date = new Date();
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 function TaskForm({ onAdd }) {
   const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [category, setCategory] = useState("General");
+  const [expiryDate, setExpiryDate] = useState(getDefaultExpiryDate());
+  const [error, setError] = useState("");
 
-  const submitHandler = (e) => {
-    e.preventDefault();
-    if (!title.trim()) return;
-    onAdd({ title });
-    setTitle("");
+  const submitHandler = async (event) => {
+    event.preventDefault();
+    setError("");
+
+    if (!title.trim() || !description.trim() || !expiryDate) {
+      setError("Please fill in the title, description, and expiry date.");
+      return;
+    }
+
+    try {
+      await onAdd({
+        title: title.trim(),
+        description: description.trim(),
+        category,
+        expiryDate,
+      });
+
+      setTitle("");
+      setDescription("");
+      setCategory("General");
+      setExpiryDate(getDefaultExpiryDate());
+    } catch {
+      // Parent already reports the error.
+    }
   };
 
   return (
-    <form style={{ display: "flex", marginTop: "15px" }} onSubmit={submitHandler}>
+    <form className="notice-form" onSubmit={submitHandler}>
       <input
-        style={{
-          flex: 1,
-          padding: "8px",
-          borderRadius: "6px",
-          border: "1px solid #ccc",
-        }}
+        type="text"
+        placeholder="Notice title"
         value={title}
-        onChange={(e) => setTitle(e.target.value)}
-        placeholder="Enter new task"
+        onChange={(event) => setTitle(event.target.value)}
       />
-      <button
-        style={{
-          marginLeft: "8px",
-          padding: "8px 12px",
-          borderRadius: "6px",
-          border: "none",
-          background: "#667eea",
-          color: "white",
-          cursor: "pointer",
-        }}
-      >
-        Add
-      </button>
+
+      <input
+        type="text"
+        placeholder="Short description"
+        value={description}
+        onChange={(event) => setDescription(event.target.value)}
+      />
+
+      <select value={category} onChange={(event) => setCategory(event.target.value)}>
+        <option value="General">General</option>
+        <option value="Exam">Exam</option>
+        <option value="Holiday">Holiday</option>
+        <option value="Urgent">Urgent</option>
+      </select>
+
+      <input
+        type="date"
+        value={expiryDate}
+        min={getTodayDate()}
+        onChange={(event) => setExpiryDate(event.target.value)}
+      />
+
+      <button type="submit">Add notice</button>
+      {error ? <div className="form-error">{error}</div> : null}
     </form>
   );
 }
