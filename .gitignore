@@ -1,0 +1,33 @@
+# Environment variables
+.env
+.env.*
+
+# Environment files
+**/.env
+
+
+# Build output
+build/
+dist/
+target/
+
+# IDE
+.idea/
+
+# Node.js
+node_modules/
+
+# React build
+build/
+dist/
+
+# Logs
+*.log
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
